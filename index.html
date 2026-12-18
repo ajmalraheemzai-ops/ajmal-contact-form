@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Contact Ajmal Abdulrahimzai.">
+  <title>Contact Ajmal Abdulrahimzai</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 14px; font-family: Arial, sans-serif; color: #172033; background: #f3f6fb; }
+    .card { width: 100%; max-width: 560px; padding: 38px; background: #fff; border: 1px solid #e6eaf0; border-radius: 20px; box-shadow: 0 18px 55px rgba(25,45,80,.09); }
+    .eyebrow { color: #2563eb; font-size: 12px; font-weight: 700; letter-spacing: .16em; }
+    h1 { margin: 12px 0 10px; font-size: clamp(28px,5vw,36px); letter-spacing: -.04em; }
+    .intro { margin: 0 0 28px; color: #667085; line-height: 1.6; }
+    label { display: block; margin: 0 0 8px; font-size: 14px; font-weight: 650; }
+    input, textarea { width: 100%; margin: 0 0 20px; padding: 13px 14px; border: 1px solid #d7deea; border-radius: 10px; font: inherit; font-size: 15px; outline: none; }
+    input:focus, textarea:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+    textarea { min-height: 140px; resize: vertical; }
+    button { width: 100%; padding: 15px 18px; border: 0; border-radius: 10px; background: #1d4ed8; color: white; font-size: 15px; font-weight: 700; cursor: pointer; }
+    button:hover { background: #1e40af; }
+    button:disabled { opacity: .65; cursor: wait; }
+    #notice { margin: 16px 0 0; font-size: 14px; line-height: 1.5; }
+    .success { color: #15803d; } .error { color: #b42318; }
+    .privacy { margin: 20px 0 0; text-align: center; color: #98a2b3; font-size: 12px; }
+    .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+    @media (max-width: 520px) { .card { padding: 26px 20px; border-radius: 16px; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="eyebrow">GET IN TOUCH</div>
+    <h1>Send a Message</h1>
+    <p class="intro">Have a question or want to work together? Fill out the form below.</p>
+
+    <form id="contactForm">
+      <label for="fullName">Full Name</label>
+      <input id="fullName" name="fullName" type="text" placeholder="Enter your full name" autocomplete="name" minlength="2" maxlength="100" required>
+
+      <label for="email">Email Address</label>
+      <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="254" required>
+
+      <label for="message">Message</label>
+      <textarea id="message" name="message" placeholder="Write your message here..." minlength="5" maxlength="5000" required></textarea>
+
+      <div class="trap" aria-hidden="true">
+        <label for="website">Leave this field empty</label>
+        <input id="website" name="website" tabindex="-1" autocomplete="off">
+      </div>
+
+      <button id="submitButton" type="submit">Send Message</button>
+      <p id="notice" role="status" aria-live="polite"></p>
+    </form>
+    <p class="privacy">Your details are used only to respond to your message.</p>
+  </main>
+
+  <script>
+    // When this page is hosted by the same Next.js/Vercel project, keep this as "/api/contact".
+    // Do not put Supabase or Resend secret keys in this HTML file.
+    const API_ENDPOINT = "/api/contact";
+
+    const form = document.getElementById("contactForm");
+    const button = document.getElementById("submitButton");
+    const notice = document.getElementById("notice");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (button.disabled) return;
+
+      const payload = {
+        fullName: form.fullName.value.trim(),
+        email: form.email.value.trim(),
+        message: form.message.value.trim(),
+        website: form.website.value
+      };
+
+      button.disabled = true;
+      button.textContent = "Sending...";
+      notice.textContent = "";
+      notice.className = "";
+
+      try {
+        const response = await fetch(API_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Message could not be sent.");
+        notice.textContent = result.warning || "Thank you! Your message has been sent successfully.";
+        notice.className = result.warning ? "error" : "success";
+        if (!result.warning) form.reset();
+      } catch (error) {
+        notice.textContent = error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again.";
+        notice.className = "error";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Send Message";
+      }
+    });
+  </script>
+</body>
+</html>
